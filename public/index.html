@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Game Server Portal & Tunnel Manager</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar / Topbar Header -->
+    <header class="app-header">
+      <div class="brand">
+        <i class="fa-solid fa-gamepad logo-icon"></i>
+        <div class="brand-text">
+          <h1>Game Server Portal</h1>
+          <span class="subtext">Multiplayer Tunnel Manager</span>
+        </div>
+      </div>
+      
+      <!-- Quick Status Badges -->
+      <div class="status-badges">
+        <div class="badge status-game" id="badge-game">
+          <i class="fa-solid fa-server"></i>
+          <span>Game Server: Offline</span>
+        </div>
+        <div class="badge status-tunnel" id="badge-tunnel">
+          <i class="fa-solid fa-circle-nodes"></i>
+          <span>Tunnel: Offline</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="dashboard-grid">
+      
+      <!-- Control Panel (Left Column) -->
+      <section class="panel-column left-panel">
+        
+        <!-- Controls Card -->
+        <div class="dashboard-card action-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-sliders"></i> Control Center</h3>
+          </div>
+          <div class="card-body">
+            <div class="control-buttons">
+              <button id="btn-start-game" class="btn btn-success">
+                <i class="fa-solid fa-play"></i> Start Server
+              </button>
+              <button id="btn-stop-game" class="btn btn-danger" disabled>
+                <i class="fa-solid fa-stop"></i> Stop Server
+              </button>
+            </div>
+            
+            <hr class="card-divider">
+            
+            <div class="tunnel-buttons">
+              <button id="btn-start-tunnel" class="btn btn-primary">
+                <i class="fa-solid fa-bolt"></i> Start Tunnel (Playit)
+              </button>
+              <button id="btn-stop-tunnel" class="btn btn-secondary" disabled>
+                <i class="fa-solid fa-power-off"></i> Stop Tunnel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connection / IP Info Card -->
+        <div class="dashboard-card tunnel-info-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-globe"></i> Multiplayer Connection</h3>
+          </div>
+          <div class="card-body">
+            <!-- Connection Status -->
+            <div class="connection-status-container">
+              
+              <!-- State 1: Claim Required -->
+              <div id="tunnel-claim-section" class="status-block alert-glow hidden">
+                <div class="alert-content">
+                  <i class="fa-solid fa-triangle-exclamation alert-icon animated-pulse"></i>
+                  <div>
+                    <h4>Setup Tunnel Diperlukan</h4>
+                    <p>Klik tombol di bawah ini untuk menghubungkan laptop Anda ke server Playit.gg (hanya perlu sekali saja).</p>
+                  </div>
+                </div>
+                <a id="btn-claim-link" href="#" target="_blank" class="btn btn-accent btn-block">
+                  <i class="fa-solid fa-link"></i> Hubungkan Sekarang (Claim)
+                </a>
+              </div>
+
+              <!-- State 2: Tunnel Address Ready -->
+              <div id="tunnel-address-section" class="status-block success-glow hidden">
+                <span class="info-label">Kirim alamat ini ke teman Anda:</span>
+                <div class="address-copy-container">
+                  <input type="text" id="tunnel-address-ip" readonly value="loading.playit.gg:12345">
+                  <button id="btn-copy-address" class="btn btn-icon" title="Copy Address">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                </div>
+                <p class="helper-text"><i class="fa-solid fa-info-circle"></i> Teman Anda bisa langsung memasukkan alamat di atas pada multiplayer game mereka.</p>
+              </div>
+
+              <!-- State 3: Offline -->
+              <div id="tunnel-offline-section" class="status-block info-glow">
+                <p class="offline-placeholder-text">
+                  <i class="fa-solid fa-network-wired"></i><br>
+                  Nyalakan tunnel untuk mendapatkan IP Address publik agar teman Anda dapat terhubung secara online.
+                </p>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Monitor Card -->
+        <div class="dashboard-card monitor-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-chart-line"></i> Resource Monitoring</h3>
+          </div>
+          <div class="card-body">
+            <div class="monitor-stats">
+              <div class="stat-gauge-group">
+                <div class="circular-progress" id="cpu-progress">
+                  <span class="progress-value" id="cpu-val">0%</span>
+                </div>
+                <span class="gauge-label">CPU Usage</span>
+              </div>
+              
+              <div class="stat-gauge-group">
+                <div class="circular-progress" id="ram-progress">
+                  <span class="progress-value" id="ram-val">0%</span>
+                </div>
+                <span class="gauge-label">RAM Usage</span>
+              </div>
+            </div>
+            <div class="ram-details-text text-center">
+              Memory: <span id="ram-used">0.00</span> / <span id="ram-total">0.00</span> GB
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuration Card -->
+        <div class="dashboard-card config-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-gear"></i> Settings</h3>
+          </div>
+          <div class="card-body">
+            <form id="config-form">
+              <div class="form-group">
+                <label for="cfg-ram"><i class="fa-solid fa-memory"></i> RAM Game (GB):</label>
+                <input type="number" id="cfg-ram" min="1" max="16" step="1" value="2">
+              </div>
+              <div class="form-group">
+                <label for="cfg-game-type"><i class="fa-solid fa-gamepad"></i> Game Type:</label>
+                <select id="cfg-game-type">
+                  <option value="minecraft">Minecraft Java (PaperMC)</option>
+                  <option value="custom">Custom Server</option>
+                </select>
+              </div>
+              <div class="form-group" id="mc-version-group">
+                <label for="cfg-mc-version"><i class="fa-solid fa-code-branch"></i> Minecraft Version:</label>
+                <select id="cfg-mc-version">
+                  <option value="1.20.4">1.20.4 (Recommended)</option>
+                  <option value="1.20.2">1.20.2</option>
+                  <option value="1.19.4">1.19.4</option>
+                  <option value="1.18.2">1.18.2</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cfg-jar"><i class="fa-solid fa-file-code"></i> Executable File / Jar:</label>
+                <input type="text" id="cfg-jar" value="paper.jar">
+              </div>
+              <button type="submit" class="btn btn-block btn-secondary">Save Configuration</button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Terminal / Logs Panel (Right Column) -->
+      <section class="panel-column right-panel">
+        <div class="dashboard-card terminal-card">
+          <div class="card-header">
+            <div class="card-header-title">
+              <h3><i class="fa-solid fa-terminal"></i> Console Log</h3>
+              <span id="log-speed" class="pulse-indicator online">Streaming</span>
+            </div>
+            <button id="btn-clear-console" class="btn btn-sm btn-outline-danger" title="Clear Console">
+              <i class="fa-solid fa-trash-can"></i> Clear
+            </button>
+          </div>
+          <div class="card-body terminal-body" id="console-logs">
+            <div class="log-line system">[SYSTEM] Welcome to Game Server Portal. Ready to start your adventure.</div>
+          </div>
+          <div class="terminal-footer">
+            <span class="prompt">></span>
+            <input type="text" id="console-input" placeholder="Type a game command (e.g. 'op nickname', 'say Hello') and press Enter..." disabled>
+            <button id="btn-send-command" class="btn btn-primary btn-icon" disabled>
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Socket.io -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- App JS Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
